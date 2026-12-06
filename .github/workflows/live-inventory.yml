@@ -1,0 +1,25 @@
+name: Live inventory and rainfall validation
+on:
+  push:
+    branches: [afcia-groundwater-rainfall]
+    paths:
+      - '.github/workflows/live-inventory.yml'
+      - 'live_inventory.py'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install rasterio pyproj
+      - run: |
+          python live_inventory.py > live-inventory.json
+          cat live-inventory.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-inventory
+          path: live-inventory.json
